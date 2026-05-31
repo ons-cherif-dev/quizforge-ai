@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuizForge AI — Générateur de Quiz Intelligent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="app">
+
+    <!-- HEADER -->
+    <header>
+      <div class="logo">
+        <div class="logo-icon">🧠</div>
+        <span class="logo-text">Quiz<span>Forge</span> AI</span>
+      </div>
+      <div class="badge">Projet Ai</div>
+    </header>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-tag">⚡ Générateur de Quiz Intelligent</div>
+      <h1>Transformez vos PDF en<br><span class="gradient-text">Quiz Interactifs</span></h1>
+      <p>Uploadez un document, configurez et laissez l'IA générer des questions pertinentes en quelques secondes.</p>
+    </div>
+
+    <!-- STEPPER -->
+    <div class="steps" id="steps">
+      <div class="step active" id="step1"><div class="step-num">1</div><div class="step-label">Upload PDF</div></div>
+      <div class="step"        id="step2"><div class="step-num">2</div><div class="step-label">Configuration</div></div>
+      <div class="step"        id="step3"><div class="step-num">3</div><div class="step-label">Quiz</div></div>
+      <div class="step"        id="step4"><div class="step-num">4</div><div class="step-label">Résultats</div></div>
+    </div>
+
+    <!-- ═══ SECTION 1 : UPLOAD ═══ -->
+    <section id="s-upload">
+      <div class="upload-zone" id="dropzone">
+        <input type="file" id="pdfInput" accept=".pdf"/>
+        <span class="upload-icon">📄</span>
+        <h2>Déposez votre PDF ici</h2>
+        <p>ou cliquez pour sélectionner un fichier</p>
+        <button class="btn-ghost" type="button" onclick="document.getElementById('pdfInput').click()">
+          📁 Parcourir
+        </button>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 2 : CONFIG ═══ -->
+    <section id="s-config" class="hidden">
+      <!-- File card -->
+      <div class="file-card" id="file-card">
+        <div class="file-icon">📕</div>
+        <div class="file-info">
+          <div class="file-name" id="file-name">document.pdf</div>
+          <div class="file-meta" id="file-meta">— mots extraits</div>
+        </div>
+        <button class="file-remove" onclick="resetUpload()">✕</button>
+      </div>
+
+      <h3 class="section-title">Paramètres du Quiz</h3>
+      <div class="config-grid">
+
+        <div class="config-card">
+          <label>Nombre de questions</label>
+          <input type="number" id="numQ" min="3" max="20" value="5"/>
+        </div>
+
+        <div class="config-card">
+          <label>Langue</label>
+          <div class="lang-grid">
+            <button class="lang-btn active" data-lang="Français"  onclick="pickLang(this)">🇫🇷 Français</button>
+            <button class="lang-btn"        data-lang="العربية"   onclick="pickLang(this)">🇹🇳 Arabe</button>
+            <button class="lang-btn"        data-lang="English"   onclick="pickLang(this)">🇬🇧 English</button>
+            <button class="lang-btn"        data-lang="Español"   onclick="pickLang(this)">🇪🇸 Español</button>
+          </div>
+        </div>
+
+        <div class="config-card">
+          <label>Difficulté</label>
+          <div class="diff-row">
+            <button class="diff-btn active" data-diff="facile"    onclick="pickDiff(this)">Facile</button>
+            <button class="diff-btn"        data-diff="moyen"     onclick="pickDiff(this)">Moyen</button>
+            <button class="diff-btn"        data-diff="difficile" onclick="pickDiff(this)">Difficile</button>
+          </div>
+        </div>
+
+        <div class="config-card">
+          <label>Types de questions</label>
+          <div class="type-list">
+            <label class="type-item checked"><input type="checkbox" name="qtype" value="mcq"  checked> <span>📋 QCM (4 choix)</span></label>
+            <label class="type-item checked"><input type="checkbox" name="qtype" value="tf"   checked> <span>✅ Vrai / Faux</span></label>
+            <label class="type-item checked"><input type="checkbox" name="qtype" value="open" checked> <span>✏️ Réponse ouverte</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-box hidden" id="loading">
+        <div class="spinner"></div>
+        <h3>Génération en cours…</h3>
+        <p id="load-msg">L'IA analyse votre document</p>
+        <div class="pbar-wrap"><div class="pbar" id="pbar"></div></div>
+      </div>
+
+      <button class="btn-primary" id="genBtn" onclick="generateQuiz()">
+        ⚡ Générer le Quiz avec l'IA
+      </button>
+    </section>
+
+    <!-- ═══ SECTION 3 : QUIZ ═══ -->
+    <section id="s-quiz" class="hidden">
+      <div class="quiz-header">
+        <div class="quiz-progress">
+          <div class="qp-labels">
+            <span id="q-counter">Question 1 / 5</span>
+            <span id="q-pct">0 %</span>
+          </div>
+          <div class="qp-bar"><div class="qp-fill" id="qp-fill"></div></div>
+        </div>
+        <div class="score-badge">Score : <span id="live-score">0</span> pts</div>
+      </div>
+
+      <div class="question-card" id="q-card"></div>
+
+      <div class="quiz-nav">
+        <button class="btn-secondary" onclick="skipQ()">Passer →</button>
+        <button class="btn-primary"   id="submitBtn" onclick="submitAnswer()">Valider</button>
+        <button class="btn-primary"   id="nextBtn"   onclick="nextQ()" style="display:none">Suivant →</button>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 4 : RÉSULTATS ═══ -->
+    <section id="s-results" class="hidden">
+      <div class="results-hero">
+        <div class="score-ring">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+            <circle id="score-arc" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)"
+                    stroke-width="8" stroke-linecap="round"
+                    stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)"/>
+            <defs>
+              <linearGradient id="rg"><stop offset="0%" stop-color="#7c6aff"/><stop offset="100%" stop-color="#c084fc"/></linearGradient>
+            </defs>
+          </svg>
+          <div class="ring-text">
+            <span class="ring-pct" id="ring-pct">0 %</span>
+            <span class="ring-label">Score</span>
+          </div>
+        </div>
+        <div class="results-title"   id="res-title">Résultats</div>
+        <div class="results-subtitle" id="res-sub"></div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-val green"  id="s-correct">0</div><div class="stat-lbl">Correctes</div></div>
+        <div class="stat-card"><div class="stat-val red"    id="s-wrong">0</div>  <div class="stat-lbl">Incorrectes</div></div>
+        <div class="stat-card"><div class="stat-val gold"   id="s-skip">0</div>   <div class="stat-lbl">Passées</div></div>
+      </div>
+
+      <h3 class="section-title">Révision complète</h3>
+      <div class="review-list" id="review-list"></div>
+
+      <div class="action-row">
+        <button class="btn-secondary" onclick="restartQuiz()">🔄 Recommencer</button>
+        <button class="btn-primary"   onclick="resetAll()">📄 Nouveau PDF</button>
+      </div>
+    </section>
+
+  </div><!-- /.app -->
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>
