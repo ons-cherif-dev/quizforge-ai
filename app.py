@@ -13,13 +13,12 @@ load_dotenv()
 
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
 
-print("API KEY =", GROQ_API_KEY)
 app = Flask(__name__)
 CORS(app)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
 GROQ_URL     = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_MODEL = "llama-3.1-8b-instant"      # plus rapide, gratuit ✅
+GROQ_MODEL = "openai/gpt-oss-20b"      # plus rapide, gratuit ✅
 
 
 def extract_text_from_pdf(file) -> str:
