@@ -64,7 +64,7 @@ quizforge-ai/
 
 - Importation de fichiers PDF
 - Extraction automatique du texte
-- Génération de quiz avec un modèle LLM (Llama 3.1 via Groq)
+- Génération de quiz avec un modèle LLM (openai/gpt-oss-20b via Groq)
 - Questions QCM, Vrai/Faux et ouvertes
 - Correction automatique
 - Calcul du score
